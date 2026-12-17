@@ -80,6 +80,7 @@ export const getSummary = asyncHandler(async (req, res) => {
 // GET /api/transactions/monthly?year=2026
 export const getMonthly = asyncHandler(async (req, res) => {
   const year = Number(req.query.year) || new Date().getFullYear();
+  const locale = req.query.lang === 'en' ? 'en-US' : 'bn-BD';
   const start = new Date(`${year}-01-01T00:00:00`);
   const end = new Date(`${year + 1}-01-01T00:00:00`);
   const userId = new mongoose.Types.ObjectId(req.user._id);
@@ -100,7 +101,7 @@ export const getMonthly = asyncHandler(async (req, res) => {
     const expense = rows.find((r) => r._id.month === month && r._id.type === 'expense')?.total || 0;
     return {
       month,
-      label: new Date(year, i, 1).toLocaleDateString('bn-BD', { month: 'short' }),
+      label: new Date(year, i, 1).toLocaleDateString(locale, { month: 'short' }),
       income,
       expense,
       balance: income - expense,
