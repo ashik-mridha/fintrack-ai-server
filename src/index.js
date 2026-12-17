@@ -32,7 +32,8 @@ if (!process.env.JWT_SECRET) {
   process.exit(1);
 }
 
-// Middleware
+// Middleware 
+
 app.use(
   cors({
     origin(origin, cb) {
@@ -43,7 +44,7 @@ app.use(
       if (isLocal || allowedOrigins.includes(origin)) return cb(null, true);
       return cb(new Error(`CORS blocked for origin: ${origin}`));
     },
-    credentials: true,
+     credentials: true,
   })
 );
 
