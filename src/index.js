@@ -18,8 +18,10 @@ import {
 const app = express();
 
 const PORT = process.env.PORT || 5000;
-const CLIENT_URL =
-  process.env.CLIENT_URL || 'http://localhost:5173';
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+const allowedOrigins = CLIENT_URL.split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 
 if (!process.env.MONGO_URI) {
   console.error('❌ MONGO_URI is missing in .env');
@@ -33,7 +35,14 @@ if (!process.env.JWT_SECRET) {
 // Middleware
 app.use(
   cors({
-    origin: CLIENT_URL,
+    origin(origin, cb) {
+      // allow non-browser tools / same-origin / server-to-server
+      if (!origin) return cb(null, true);
+      const isLocal =
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+      if (isLocal || allowedOrigins.includes(origin)) return cb(null, true);
+      return cb(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   })
 );
